@@ -6,6 +6,11 @@ from agi_ai.causal_benchmark import (
     interventional_effect,
     make_observationally_equivalent_pair,
     observational_association,
+    behavior_policy_value,
+    interventional_action_effect,
+    make_policy_equivalent_pair,
+    make_selection_bias_dataset,
+    selection_association,
 )
 
 
@@ -48,3 +53,22 @@ def test_causal_dataset_requires_both_data_sources() -> None:
             observational=(CausalRecord(x=False, y=False),),
             interventions=(),
         )
+
+
+def test_selection_conditioning_creates_spurious_association() -> None:
+    dataset = make_selection_bias_dataset(repeats=4)
+    assert selection_association(dataset) == pytest.approx(0.0)
+    assert selection_association(dataset, selected_only=True) == pytest.approx(1.0)
+
+
+def test_policy_equivalent_models_disagree_on_intervention() -> None:
+    causal, noncausal = make_policy_equivalent_pair(repeats=3)
+    assert behavior_policy_value(causal) == pytest.approx(0.0)
+    assert behavior_policy_value(noncausal) == pytest.approx(0.0)
+    assert interventional_action_effect(causal) == pytest.approx(1.0)
+    assert interventional_action_effect(noncausal) == pytest.approx(0.0)
+
+
+def test_policy_equivalence_fixture_rejects_invalid_repeats() -> None:
+    with pytest.raises(ValueError, match="positive integer"):
+        make_policy_equivalent_pair(repeats=True)
