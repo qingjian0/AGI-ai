@@ -19,7 +19,7 @@ from agi_ai.conditional_benchmark import (
     EffectPredictionMetrics,
     evaluate_conditional_effect_generalization,
 )
-from agi_ai.experiment_design import (
+from agi_ai.environment_queries import (\n    BenchmarkCase,\n    EnvironmentQuery,\n    EnvironmentQueryResult,\n    GridEnvironment,\n    GridObservation,\n    QueryKind,\n    QueryMetric,\n    evaluate_environment_queries,\n    make_benchmark_case,\n    observe_cells,\n    predict_observed_only,\n)\nfrom agi_ai.experiment_design import (
     ExperimentCandidate,
     ExperimentSelection,
     select_discriminating_experiment,
