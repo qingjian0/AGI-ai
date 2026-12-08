@@ -85,19 +85,30 @@ A result is only valid when it includes:
 
 ## Status
 
-This repository is at its initial foundation stage. No AGI capability, DeepSeek V4 parity, <=2 s TTFT, or >=200 tokens/s result is claimed yet.
-
+This repository contains research and engineering baselines. No AGI capability, DeepSeek V4 parity, <=2 s TTFT, or >=200 tokens/s result is claimed.
 
 ## Current research status (2026-12-08)
 
-The repository now contains:
-- a falsifiable architecture research program and two rounds of critical review;
-- a multi-axis AGI evaluation matrix covering interactive adaptation, continual learning, world models, planning, composition, calibration, and efficiency;
-- an immutable typed relational-state baseline;
-- bounded relational path composition;
-- a deterministic STRIPS-like world-transition simulator and bounded breadth-first planner;
-- GitHub Actions checks for unit tests and lint.
+Implemented:
+- architecture research and critical-review documents;
+- multi-axis AGI evaluation matrix and measurement protocol;
+- typed cognitive-state and relational-composition primitives;
+- deterministic STRIPS-like simulator with hand-authored conditional effects and bounded planning;
+- three-valued symbolic belief state distinguishing known true, known false, and unknown facts;
+- provenance-aware transition observations;
+- invariant/variable effect induction and contrastive precondition candidates;
+- E017 single-literal conditional-effect candidate induction;
+- E018 environment-held-out evaluation of conditional-effect hypotheses against invariant-only and no-change baselines, including a hidden-confounder falsification case;
+- matched single-fact intervention pairs;
+- E014 environment-held-out state prediction and action-applicability benchmarks;
+- E015 held-out planning benchmark comparing induced planning, a fair one-step reactive baseline using the same learned action model, and oracle search.
+- E020 deterministic single-probe selection by predictive disagreement;
+- E021 structured search outcomes separating no-plan from bounded-search cutoffs;
+- E022 noisy Bayesian sequential experiment design with cost-aware information gain and posterior updates;
+- E023 environment-level reachability, intervention, and counterfactual queries from partial observations, with environment-identity and topology-family split guards.
 
-These components are experimental baselines, not a trained neural model and not evidence of AGI. In particular, the current world model uses manually supplied action schemas; learning environment dynamics from experience remains an open research task.
+Belief states currently provide three-valued fact status and guard evaluation only; they are not yet connected to a belief-space planner, Bayesian state estimator, or probabilistic transition model. E017/E018 candidate rules are observational hypotheses, not causal conclusions. Synthetic fixtures validate benchmark mechanics and known failure modes, not real-world generalization or AGI.
 
-The latest code-validation run for the 0.3.0 implementation passed the Python test and lint jobs. Each subsequent code or test change must be validated against its exact commit SHA.
+The latest implementation is version 0.14.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. E022 uses supplied likelihood models and a greedy information-per-cost policy; it does not yet learn likelihoods, estimate statistical power, or solve optimal multi-step stopping. E023 is a deterministic grid-world benchmark slice, not a reproduction of AutumnBench. It exposes partial observations to predictors and retains complete environment state only for evaluator labels. The benchmark does not yet include learned symbolic or latent models, stochastic dynamics, or active exploration policies.
+
+Belief states remain disconnected from a belief-space planner. Conditional-effect induction remains observational and cannot establish causality without valid interventions. Synthetic fixtures and toy grids validate mechanics and known failure modes, not real-world generalization or AGI. E025 adds a Dirichlet-smoothed empirical categorical transition learner with environment-identity holdout, negative log-likelihood, Brier score, confidence-based coverage/selective accuracy, and explicit unseen-target accounting. It is a tabular baseline with exact state-action lookup and a global-frequency fallback; it does not establish compositional OOD generalization, causal identification, or learned latent dynamics. E026 adds a factorized logistic transition learner that predicts next-state facts from current fact indicators and action identity, with a held-out compositional-combination probe. This is a narrow additive-rule test; interaction effects, broad OOD transfer, and mechanism-shift robustness remain unvalidated. No DeepSeek V4 parity, <=2 s TTFT, or >=200 tokens/s result is claimed.
