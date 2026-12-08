@@ -6,18 +6,32 @@ It does not claim to implement artificial general intelligence.
 
 from agi_ai.cognition import CognitiveState, Concept, Relation
 from agi_ai.composition import find_relation_paths
+from agi_ai.model_induction import (
+    EffectInduction,
+    PreconditionsEvidence,
+    identify_contrastive_precondition_candidates,
+    induce_effects,
+)
+from agi_ai.observations import ActionOutcome, ObservationKind, TransitionObservation
 from agi_ai.world_model import ActionSchema, WorldState, find_plan, simulate
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
+    "ActionOutcome",
     "ActionSchema",
     "CognitiveState",
     "Concept",
+    "EffectInduction",
+    "ObservationKind",
+    "PreconditionsEvidence",
     "Relation",
+    "TransitionObservation",
     "WorldState",
     "__version__",
     "find_plan",
     "find_relation_paths",
+    "identify_contrastive_precondition_candidates",
+    "induce_effects",
     "simulate",
 ]
