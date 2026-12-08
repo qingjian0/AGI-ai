@@ -15,19 +15,23 @@ def test_environment_query_api_is_exported() -> None:
     from agi_ai import (
         EnvironmentQuery,
         EnvironmentQueryResult,
+        EnvironmentSplit,
         GridEnvironment,
         GridObservation,
         QueryKind,
         evaluate_environment_queries,
         make_benchmark_case,
+        split_cases_by_environment,
     )
 
     assert all((
         EnvironmentQuery,
         EnvironmentQueryResult,
+        EnvironmentSplit,
         GridEnvironment,
         GridObservation,
         QueryKind,
         evaluate_environment_queries,
         make_benchmark_case,
+        split_cases_by_environment,
     ))
