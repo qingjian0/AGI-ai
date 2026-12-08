@@ -33,6 +33,7 @@ from agi_ai.environment_queries import (
     observe_cells,
     predict_observed_only,
     split_cases_by_environment,
+    split_cases_by_topology_family,
 )
 from agi_ai.experiment_design import (
     ExperimentCandidate,
@@ -141,5 +142,6 @@ __all__ = [
     "select_next_experiment",
     "simulate",
     "split_cases_by_environment",
+    "split_cases_by_topology_family",
     "update_posterior",
 ]
