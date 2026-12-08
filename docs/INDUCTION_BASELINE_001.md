@@ -11,7 +11,7 @@ This increment adds immutable transition observations and two conservative symbo
 - effects seen in only a subset remain variable effects;
 - accepted/rejected context contrast yields candidate preconditions, never causal claims.
 
-Each record stores the pre-action state, action name, outcome status, optional post-action state, provenance, timezone-aware observation time, confidence, and whether the state is direct or inferred.
+Each record stores the pre-action state, action name, outcome status, optional post-action state, provenance, timezone-aware observation time, confidence, and whether the state is direct or inferred. Induction excludes inferred records by default and supports an explicit minimum observation-confidence threshold. Confidence measures record reliability, not the correctness probability of a transition hypothesis.
 
 ## What the implementation can establish
 
@@ -74,4 +74,4 @@ A candidate transition model may be promoted only after:
 
 ## Self-critique
 
-The current implementation is intentionally small and symbolic. It does not learn continuous dynamics, partial observability, stochastic outcomes, or latent representations. Its confidence field is observation reliability, not calibrated transition uncertainty. It does not yet perform active exploration, paired interventions, model versioning, or automatic rollback. Those are explicit research gaps, not hidden capabilities.
+The current implementation is intentionally small and symbolic. It does not learn continuous dynamics, partial observability, stochastic outcomes, or latent representations. It does not yet perform active exploration, paired interventions, model versioning, or automatic rollback. Those are explicit research gaps, not hidden capabilities.
