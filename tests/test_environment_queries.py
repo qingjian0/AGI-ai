@@ -133,3 +133,30 @@ def test_query_rejects_untyped_kind_and_case_rejects_inconsistent_observation() 
         make_benchmark_case(
             env, inconsistent, EnvironmentQuery("r", QueryKind.REACHABILITY)
         )
+
+
+def test_topology_family_split_prevents_related_map_leakage() -> None:
+    from agi_ai.environment_queries import split_cases_by_topology_family
+
+    cases = []
+    for env_id, family in (
+        ("train-1", "corridor"),
+        ("validation-1", "maze"),
+        ("test-1", "barrier"),
+    ):
+        env = GridEnvironment(
+            env_id, 5, 3, frozenset(), (0, 1), (4, 1), topology_family=family
+        )
+        observation = observe_cells(env, frozenset({(1, 1), (2, 1), (3, 1)}))
+        cases.append(make_benchmark_case(
+            env, observation, EnvironmentQuery("reach", QueryKind.REACHABILITY)
+        ))
+    split = split_cases_by_topology_family(
+        tuple(cases),
+        train_families=frozenset({"corridor"}),
+        validation_families=frozenset({"maze"}),
+        test_families=frozenset({"barrier"}),
+    )
+    assert split.train[0].topology_family == "corridor"
+    assert split.validation[0].topology_family == "maze"
+    assert split.test[0].topology_family == "barrier"
