@@ -105,12 +105,6 @@ Implemented:
 
 Belief states currently provide three-valued fact status and guard evaluation only; they are not yet connected to a belief-space planner, Bayesian state estimator, or probabilistic transition model. E017/E018 candidate rules are observational hypotheses, not causal conclusions. Synthetic fixtures validate benchmark mechanics and known failure modes, not real-world generalization or AGI.
 
-The latest implementation is version 0.13.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.
+The latest implementation is version 0.14.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. E022 uses supplied likelihood models and a greedy information-per-cost policy; it does not yet learn likelihoods, estimate statistical power, or solve optimal multi-step stopping. E023 is a deterministic grid-world benchmark slice, not a reproduction of AutumnBench. It exposes partial observations to predictors and retains complete environment state only for evaluator labels. The benchmark does not yet include learned symbolic or latent models, stochastic dynamics, or active exploration policies.
 
-
-## Active research update
-
-E020 adds a budget-aware single-probe selector using predictive disagreement over deterministic hypotheses; it is not yet a sequential causal discovery agent. Research Review 003 incorporates 2026 evidence on environment-level world-model queries and experimental-design failures. The latest implementation is version 0.11.0.
-
-
-E021 adds structured search outcomes so bounded-search cutoffs are not mislabeled as proven unsolvability. The compatibility find_plan API is retained.
+Belief states remain disconnected from a belief-space planner. Conditional-effect induction remains observational and cannot establish causality without valid interventions. Synthetic fixtures and toy grids validate mechanics and known failure modes, not real-world generalization or AGI. The world model remains symbolic; no learned latent/continuous dynamics or local runtime performance has been validated. No DeepSeek V4 parity, <=2 s TTFT, or >=200 tokens/s result is claimed.
