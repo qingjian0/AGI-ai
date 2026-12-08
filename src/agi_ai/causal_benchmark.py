@@ -109,3 +109,138 @@ def make_observationally_equivalent_pair(
         CausalDataset(observational, direct_interventions),
         CausalDataset(observational, confounded_interventions),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class SelectionRecord:
+    """Population record with a collider-like selection indicator."""
+
+    x: bool
+    y: bool
+    selected: bool
+
+    def __post_init__(self) -> None:
+        if any(not isinstance(value, bool) for value in (self.x, self.y, self.selected)):
+            raise TypeError("x, y, and selected must be bool values")
+
+
+@dataclass(frozen=True, slots=True)
+class SelectionBiasDataset:
+    records: tuple[SelectionRecord, ...]
+
+    def __post_init__(self) -> None:
+        records = tuple(self.records)
+        if not records:
+            raise ValueError("selection-bias dataset cannot be empty")
+        object.__setattr__(self, "records", records)
+
+
+def selection_association(
+    dataset: SelectionBiasDataset, *, selected_only: bool = False
+) -> float:
+    """Return the X/Y risk difference, optionally conditioning on selection."""
+    records = tuple(
+        item for item in dataset.records if item.selected or not selected_only
+    )
+    groups: dict[bool, list[bool]] = {False: [], True: []}
+    for item in records:
+        groups[item.x].append(item.y)
+    if not groups[False] or not groups[True]:
+        raise ValueError("both X groups must remain after selection")
+    return (
+        sum(groups[True]) / len(groups[True])
+        - sum(groups[False]) / len(groups[False])
+    )
+
+
+def make_selection_bias_dataset(*, repeats: int = 1) -> SelectionBiasDataset:
+    """Create independent population X,Y whose selected subset is perfectly associated.
+
+    X and Y are independently and uniformly assigned. Selection retains only
+    records where X equals Y, making conditioning on the collider-like
+    selection variable create a spurious positive association.
+    """
+    if isinstance(repeats, bool) or not isinstance(repeats, int) or repeats < 1:
+        raise ValueError("repeats must be a positive integer")
+    return SelectionBiasDataset(
+        tuple(
+            SelectionRecord(x=x, y=y, selected=(x is y))
+            for _ in range(repeats)
+            for x in (False, True)
+            for y in (False, True)
+        )
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class PolicyOutcome:
+    """Outcome observed for a binary action."""
+
+    action: bool
+    outcome: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.action, bool) or not isinstance(self.outcome, bool):
+            raise TypeError("action and outcome must be bool values")
+
+
+@dataclass(frozen=True, slots=True)
+class PolicyCausalDataset:
+    """Behavior-policy records and randomized action interventions."""
+
+    behavior: tuple[PolicyOutcome, ...]
+    interventions: tuple[PolicyOutcome, ...]
+
+    def __post_init__(self) -> None:
+        behavior = tuple(self.behavior)
+        interventions = tuple(self.interventions)
+        if not behavior or not interventions:
+            raise ValueError("behavior and intervention records are required")
+        if any(item.action for item in behavior):
+            raise ValueError("behavior policy in this fixture must choose action=False")
+        if {item.action for item in interventions} != {False, True}:
+            raise ValueError("interventions must cover both actions")
+        object.__setattr__(self, "behavior", behavior)
+        object.__setattr__(self, "interventions", interventions)
+
+
+def behavior_policy_value(dataset: PolicyCausalDataset) -> float:
+    """Mean outcome under the observed behavior policy."""
+    return sum(item.outcome for item in dataset.behavior) / len(dataset.behavior)
+
+
+def interventional_action_effect(dataset: PolicyCausalDataset) -> float:
+    """Difference in mean outcome under do(action=True) vs do(action=False)."""
+    groups = {
+        action: [item.outcome for item in dataset.interventions if item.action is action]
+        for action in (False, True)
+    }
+    return (
+        sum(groups[True]) / len(groups[True])
+        - sum(groups[False]) / len(groups[False])
+    )
+
+
+def make_policy_equivalent_pair(
+    *, repeats: int = 1
+) -> tuple[PolicyCausalDataset, PolicyCausalDataset]:
+    """Return equal behavior-policy value but different action intervention effects."""
+    if isinstance(repeats, bool) or not isinstance(repeats, int) or repeats < 1:
+        raise ValueError("repeats must be a positive integer")
+    behavior = tuple(
+        PolicyOutcome(action=False, outcome=False) for _ in range(repeats)
+    )
+    causal = tuple(
+        PolicyOutcome(action=action, outcome=action)
+        for _ in range(repeats)
+        for action in (False, True)
+    )
+    noncausal = tuple(
+        PolicyOutcome(action=action, outcome=False)
+        for _ in range(repeats)
+        for action in (False, True)
+    )
+    return (
+        PolicyCausalDataset(behavior, causal),
+        PolicyCausalDataset(behavior, noncausal),
+    )
