@@ -1,10 +1,9 @@
 """Inspectable deterministic world-transition baseline.
 
-This STRIPS-like simulator uses manually supplied action schemas. It is a
-baseline for testing planning and model-induction experiments, not a learned
-world model and not evidence of autonomous environmental understanding.
+The simulator supports unconditional STRIPS-style effects and explicitly
+conditional effects. It remains a fully observed, symbolic, deterministic model;
+it is not a learned or probabilistic world model.
 """
-
 from __future__ import annotations
 
 from collections import deque
@@ -32,13 +31,62 @@ class WorldState:
 
 
 @dataclass(frozen=True, slots=True)
+class FactCondition:
+    """A positive or negative test against the pre-action state."""
+
+    fact: str
+    expected: bool = True
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.fact, str) or not self.fact.strip():
+            raise ValueError("condition fact must not be empty")
+        if not isinstance(self.expected, bool):
+            raise TypeError("condition expected must be a bool")
+
+    def matches(self, state: WorldState) -> bool:
+        return (self.fact in state.facts) is self.expected
+
+
+@dataclass(frozen=True, slots=True)
+class ConditionalEffect:
+    """Effects activated when every condition holds in the pre-action state."""
+
+    conditions: tuple[FactCondition, ...]
+    add_effects: frozenset[str] = frozenset()
+    delete_effects: frozenset[str] = frozenset()
+
+    def __post_init__(self) -> None:
+        conditions = tuple(self.conditions)
+        if not conditions:
+            raise ValueError("conditional effect requires at least one condition")
+        if any(not isinstance(item, FactCondition) for item in conditions):
+            raise TypeError("conditions must contain FactCondition values")
+        by_fact: dict[str, bool] = {}
+        for condition in conditions:
+            if condition.fact in by_fact and by_fact[condition.fact] is not condition.expected:
+                raise ValueError("conditional effect has contradictory conditions")
+            by_fact[condition.fact] = condition.expected
+        object.__setattr__(self, "conditions", conditions)
+        object.__setattr__(self, "add_effects", _freeze_facts(self.add_effects, "add_effects"))
+        object.__setattr__(
+            self, "delete_effects", _freeze_facts(self.delete_effects, "delete_effects")
+        )
+        if self.add_effects & self.delete_effects:
+            raise ValueError("a conditional fact cannot be both added and deleted")
+
+    def applies(self, state: WorldState) -> bool:
+        return all(condition.matches(state) for condition in self.conditions)
+
+
+@dataclass(frozen=True, slots=True)
 class ActionSchema:
-    """A deterministic action with STRIPS-style preconditions and effects."""
+    """A deterministic action with unconditional and conditional effects."""
 
     name: str
     preconditions: frozenset[str] = frozenset()
     add_effects: frozenset[str] = frozenset()
     delete_effects: frozenset[str] = frozenset()
+    conditional_effects: tuple[ConditionalEffect, ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip():
@@ -52,6 +100,10 @@ class ActionSchema:
         object.__setattr__(
             self, "delete_effects", _freeze_facts(self.delete_effects, "delete_effects")
         )
+        conditional = tuple(self.conditional_effects)
+        if any(not isinstance(item, ConditionalEffect) for item in conditional):
+            raise TypeError("conditional_effects must contain ConditionalEffect values")
+        object.__setattr__(self, "conditional_effects", conditional)
         if self.add_effects & self.delete_effects:
             raise ValueError("a fact cannot be both added and deleted")
 
@@ -61,12 +113,24 @@ class ActionSchema:
         return self.preconditions <= state.facts
 
     def apply(self, state: WorldState) -> WorldState:
-        """Apply this action or raise ValueError if its preconditions do not hold."""
+        """Apply matching effects evaluated against the original pre-action state."""
 
         if not self.applicable(state):
             missing = sorted(self.preconditions - state.facts)
             raise ValueError(f"action {self.name!r} missing preconditions: {missing}")
-        return WorldState((state.facts - self.delete_effects) | self.add_effects)
+
+        additions = set(self.add_effects)
+        deletions = set(self.delete_effects)
+        for effect in self.conditional_effects:
+            if effect.applies(state):
+                additions.update(effect.add_effects)
+                deletions.update(effect.delete_effects)
+        conflicts = additions & deletions
+        if conflicts:
+            raise ValueError(
+                f"action {self.name!r} has conflicting active effects: {sorted(conflicts)}"
+            )
+        return WorldState((state.facts - deletions) | additions)
 
 
 def simulate(

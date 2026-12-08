@@ -93,13 +93,13 @@ Implemented:
 - architecture research and critical-review documents;
 - multi-axis AGI evaluation matrix and measurement protocol;
 - typed cognitive-state and relational-composition primitives;
-- deterministic STRIPS-like simulator and bounded planner;
+- deterministic STRIPS-like simulator, conditional effects, and bounded planner;
 - provenance-aware transition observations;
 - invariant/variable effect induction and contrastive precondition candidates;
 - matched single-fact intervention pairs;
-- E014 environment-held-out state prediction and action-applicability benchmarks, with no-change/majority baselines and hidden-condition falsification cases;
-- E015 held-out planning benchmark comparing induced planning, one-step reactive control, and oracle search, with candidate plans executed against held-out ground-truth schemas.
+- E014 environment-held-out state prediction and action-applicability benchmarks;
+- E015 held-out planning benchmark comparing induced planning, a fair one-step reactive baseline using the same learned action model, and oracle search.
 
-E014/E015 unit fixtures validate split discipline, metric computation, and known failure modes; they are not empirical evidence of generalization in real environments. Stochastic dynamics, calibrated uncertainty, partial observability, conditional transition effects, multi-step rollout drift, and planning utility under real interaction budgets remain open.
+E014/E015 unit fixtures validate split discipline, metric computation, and known failure modes; they are not empirical evidence of generalization in real environments. Conditional effects are currently hand-authored simulator rules, not yet learned from observations. Stochastic dynamics, calibrated uncertainty, partial observability, multi-step rollout drift, and planning utility under real interaction budgets remain open.
 
-The latest implementation is version 0.7.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.
+The latest implementation is version 0.8.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.

@@ -31,9 +31,16 @@ from agi_ai.planning_benchmark import (
     PlanningTask,
     evaluate_held_out_planning,
 )
-from agi_ai.world_model import ActionSchema, WorldState, find_plan, simulate
+from agi_ai.world_model import (
+    ActionSchema,
+    ConditionalEffect,
+    FactCondition,
+    WorldState,
+    find_plan,
+    simulate,
+)
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "ActionOutcome",
@@ -42,8 +49,10 @@ __all__ = [
     "BenchmarkResult",
     "CognitiveState",
     "Concept",
+    "ConditionalEffect",
     "EffectInduction",
     "EnvironmentSample",
+    "FactCondition",
     "InterventionEvidence",
     "InterventionPair",
     "InterventionVerdict",
