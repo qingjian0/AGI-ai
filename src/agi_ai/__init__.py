@@ -4,6 +4,7 @@ The package starts with inspectable, testable research primitives.
 It does not claim to implement artificial general intelligence.
 """
 
+from agi_ai.belief import BeliefState, TruthValue
 from agi_ai.benchmark import (
     ApplicabilityMetrics,
     BenchmarkResult,
@@ -47,12 +48,13 @@ from agi_ai.world_model import (
     simulate,
 )
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 
 __all__ = [
     "ActionOutcome",
     "ActionSchema",
     "ApplicabilityMetrics",
+    "BeliefState",
     "BenchmarkResult",
     "CognitiveState",
     "Concept",
@@ -73,6 +75,7 @@ __all__ = [
     "PredictionMetrics",
     "Relation",
     "TransitionObservation",
+    "TruthValue",
     "WorldState",
     "__version__",
     "evaluate_conditional_effect_generalization",

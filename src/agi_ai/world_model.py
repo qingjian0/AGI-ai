@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
 
+from agi_ai.belief import BeliefState, TruthValue
+
 
 def _freeze_facts(values: frozenset[str], field_name: str) -> frozenset[str]:
     try:
@@ -46,6 +48,14 @@ class FactCondition:
     def matches(self, state: WorldState) -> bool:
         return (self.fact in state.facts) is self.expected
 
+    def evaluate_belief(self, belief: BeliefState) -> TruthValue:
+        """Evaluate a guard without treating an unobserved fact as false."""
+        value = belief.query(self.fact)
+        if value is TruthValue.UNKNOWN:
+            return TruthValue.UNKNOWN
+        matches = (value is TruthValue.TRUE) is self.expected
+        return TruthValue.TRUE if matches else TruthValue.FALSE
+
 
 @dataclass(frozen=True, slots=True)
 class ConditionalEffect:
@@ -76,6 +86,15 @@ class ConditionalEffect:
 
     def applies(self, state: WorldState) -> bool:
         return all(condition.matches(state) for condition in self.conditions)
+
+    def activation_status(self, belief: BeliefState) -> TruthValue:
+        """Return TRUE/FALSE/UNKNOWN for the conjunction of guards."""
+        statuses = tuple(condition.evaluate_belief(belief) for condition in self.conditions)
+        if TruthValue.FALSE in statuses:
+            return TruthValue.FALSE
+        if all(status is TruthValue.TRUE for status in statuses):
+            return TruthValue.TRUE
+        return TruthValue.UNKNOWN
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,12 +128,10 @@ class ActionSchema:
 
     def applicable(self, state: WorldState) -> bool:
         """Return whether all action preconditions hold in the given state."""
-
         return self.preconditions <= state.facts
 
     def apply(self, state: WorldState) -> WorldState:
         """Apply matching effects evaluated against the original pre-action state."""
-
         if not self.applicable(state):
             missing = sorted(self.preconditions - state.facts)
             raise ValueError(f"action {self.name!r} missing preconditions: {missing}")
@@ -138,7 +155,6 @@ def simulate(
     actions: tuple[ActionSchema, ...],
 ) -> tuple[WorldState, ...]:
     """Return the initial state and every subsequent state in an action trace."""
-
     trace = [initial_state]
     current = initial_state
     for action in actions:
@@ -161,7 +177,6 @@ def find_plan(
     Action order determines tie-breaking. This planner assumes complete state
     observability and correct, deterministic action schemas.
     """
-
     if max_depth < 0:
         raise ValueError("max_depth must be non-negative")
     if max_expansions < 1:

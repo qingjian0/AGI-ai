@@ -94,14 +94,15 @@ Implemented:
 - multi-axis AGI evaluation matrix and measurement protocol;
 - typed cognitive-state and relational-composition primitives;
 - deterministic STRIPS-like simulator with hand-authored conditional effects and bounded planning;
+- three-valued symbolic belief state distinguishing known true, known false, and unknown facts;
 - provenance-aware transition observations;
 - invariant/variable effect induction and contrastive precondition candidates;
-- E017 single-literal conditional-effect candidate induction from accepted direct observations;
+- E017 single-literal conditional-effect candidate induction;
 - E018 environment-held-out evaluation of conditional-effect hypotheses against invariant-only and no-change baselines, including a hidden-confounder falsification case;
 - matched single-fact intervention pairs;
 - E014 environment-held-out state prediction and action-applicability benchmarks;
 - E015 held-out planning benchmark comparing induced planning, a fair one-step reactive baseline using the same learned action model, and oracle search.
 
-E017/E018 candidate rules are observational hypotheses, not causal conclusions. E018's fixtures show both held-out success and a hidden-interlock counterexample; robust causal discovery still requires interventions, uncertainty estimates, and broader environments. E014/E015 unit fixtures validate benchmark mechanics and known failure modes, not general intelligence or real-world generalization.
+Belief states currently provide three-valued fact status and guard evaluation only; they are not yet connected to a belief-space planner, Bayesian state estimator, or probabilistic transition model. E017/E018 candidate rules are observational hypotheses, not causal conclusions. Synthetic fixtures validate benchmark mechanics and known failure modes, not real-world generalization or AGI.
 
-The latest implementation is version 0.9.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet model partial observability or stochastic dynamics.
+The latest implementation is version 0.10.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.
