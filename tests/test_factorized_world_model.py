@@ -3,6 +3,8 @@ from agi_ai.factorized_world_model import (
     evaluate_factorized_model,
     run_factorized_benchmark,
 )
+import pytest
+
 from agi_ai.probabilistic_world_model import TransitionSample
 
 
@@ -44,8 +46,6 @@ def test_factorized_model_reports_unseen_output_facts() -> None:
 
 
 def test_factorized_model_rejects_empty_data_and_invalid_parameters() -> None:
-    import pytest
-
     with pytest.raises(ValueError, match="positive integer"):
         FactorizedTransitionModel(epochs=0)
     with pytest.raises(ValueError, match="cannot be empty"):
