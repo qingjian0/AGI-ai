@@ -147,6 +147,13 @@ class QueryPredictor(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
+class EnvironmentSplit:
+    train: tuple[BenchmarkCase, ...]
+    validation: tuple[BenchmarkCase, ...]
+    test: tuple[BenchmarkCase, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class QueryMetric:
     kind: QueryKind
     count: int
@@ -273,6 +280,38 @@ def make_benchmark_case(
         else:
             expected = environment.is_reachable() != after
     return BenchmarkCase(environment.environment_id, observation, query, expected)
+
+
+def split_cases_by_environment(
+    cases: tuple[BenchmarkCase, ...],
+    *,
+    train_ids: frozenset[str],
+    validation_ids: frozenset[str],
+    test_ids: frozenset[str],
+) -> EnvironmentSplit:
+    """Partition cases by environment identity and reject cross-split leakage."""
+    groups = (train_ids, validation_ids, test_ids)
+    if any(not group for group in groups):
+        raise ValueError("train, validation, and test environment sets must be non-empty")
+    if (
+        train_ids & validation_ids
+        or train_ids & test_ids
+        or validation_ids & test_ids
+    ):
+        raise ValueError("environment identities must be disjoint across splits")
+    assigned = train_ids | validation_ids | test_ids
+    observed = {case.environment_id for case in cases}
+    if observed != assigned:
+        missing = sorted(observed - assigned)
+        unused = sorted(assigned - observed)
+        raise ValueError(
+            f"split identities must exactly cover cases (unassigned={missing}, unused={unused})"
+        )
+    return EnvironmentSplit(
+        tuple(case for case in cases if case.environment_id in train_ids),
+        tuple(case for case in cases if case.environment_id in validation_ids),
+        tuple(case for case in cases if case.environment_id in test_ids),
+    )
 
 
 def evaluate_environment_queries(
