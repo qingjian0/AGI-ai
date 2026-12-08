@@ -1,10 +1,10 @@
+import pytest
+
 from agi_ai.factorized_world_model import (
     FactorizedTransitionModel,
     evaluate_factorized_model,
     run_factorized_benchmark,
 )
-import pytest
-
 from agi_ai.probabilistic_world_model import TransitionSample
 
 
