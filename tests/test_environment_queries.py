@@ -12,8 +12,11 @@ from agi_ai.environment_queries import (
 
 
 def corridor(*, blocked=frozenset()):
+    side_walls = frozenset(
+        (x, y) for x in range(5) for y in (0, 2)
+    )
     return GridEnvironment(
-        "corridor", 5, 3, frozenset(blocked), (0, 1), (4, 1)
+        "corridor", 5, 3, side_walls | frozenset(blocked), (0, 1), (4, 1)
     )
 
 
