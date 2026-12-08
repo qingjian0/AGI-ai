@@ -96,22 +96,28 @@ def _execute_candidate_plan(
     return goal_facts <= final_state.facts
 
 
-def _reactive_greedy_plan(task: PlanningTask) -> tuple[ActionSchema, ...] | None:
-    """One-step goal-progress baseline; it does not search through setup actions."""
-    current = task.initial_state
+def _reactive_greedy_plan(
+    initial_state: WorldState,
+    learned_actions: tuple[ActionSchema, ...],
+    goal_facts: frozenset[str],
+    *,
+    max_depth: int,
+) -> tuple[ActionSchema, ...] | None:
+    """One-step goal-progress baseline using exactly the induced action model."""
+    current = initial_state
     plan: list[ActionSchema] = []
     visited = {current.facts}
-    for _ in range(task.max_depth):
-        if task.goal_facts <= current.facts:
+    for _ in range(max_depth):
+        if goal_facts <= current.facts:
             return tuple(plan)
         candidates: list[tuple[int, int, ActionSchema, WorldState]] = []
-        for index, action in enumerate(task.ground_truth_actions):
+        for index, action in enumerate(learned_actions):
             if not action.applicable(current):
                 continue
             next_state = action.apply(current)
             if next_state.facts in visited:
                 continue
-            gain = len((next_state.facts - current.facts) & task.goal_facts)
+            gain = len((next_state.facts - current.facts) & goal_facts)
             if gain > 0:
                 candidates.append((gain, -index, action, next_state))
         if not candidates:
@@ -119,7 +125,7 @@ def _reactive_greedy_plan(task: PlanningTask) -> tuple[ActionSchema, ...] | None
         _, _, action, current = max(candidates, key=lambda item: (item[0], item[1]))
         plan.append(action)
         visited.add(current.facts)
-    return tuple(plan) if task.goal_facts <= current.facts else None
+    return tuple(plan) if goal_facts <= current.facts else None
 
 
 def evaluate_held_out_planning(
@@ -129,12 +135,12 @@ def evaluate_held_out_planning(
     train_environments: frozenset[str],
     test_environments: frozenset[str],
 ) -> PlanningBenchmarkResult:
-    """Compare induced planning, one-step reactive control, and oracle search.
+    """Compare induced planning, fair reactive control, and oracle search.
 
-    Training observations and held-out tasks must belong to disjoint environment
-    sets. Candidate plans are always executed against the task's ground-truth
-    action schemas before counting success. This prevents simulator-only success
-    from being mistaken for real task success.
+    Both learned strategies use the same experience-induced action schemas.
+    Ground-truth schemas are used only for oracle search and post-hoc execution
+    validation. Training observations and held-out tasks must belong to disjoint
+    environment sets.
     """
     if not train_environments or not test_environments:
         raise ValueError("train and test environment sets must be non-empty")
@@ -193,7 +199,12 @@ def evaluate_held_out_planning(
             else:
                 invalid_induced += 1
 
-        reactive_plan = _reactive_greedy_plan(task)
+        reactive_plan = _reactive_greedy_plan(
+            task.initial_state,
+            induced_actions,
+            task.goal_facts,
+            max_depth=task.max_depth,
+        )
         if _execute_candidate_plan(
             task.initial_state,
             reactive_plan,

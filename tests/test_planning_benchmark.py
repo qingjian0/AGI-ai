@@ -42,6 +42,8 @@ def test_induced_planner_solves_held_out_setup_then_goal_task() -> None:
             preconditions=frozenset({"has_key"}),
             add_effects=frozenset({"door_open"}),
         ),
+        # This oracle-only shortcut is deliberately absent from training.
+        ActionSchema("secret_shortcut", add_effects=frozenset({"door_open"})),
     )
     task = PlanningTask(
         environment_id="test-a",
@@ -58,6 +60,7 @@ def test_induced_planner_solves_held_out_setup_then_goal_task() -> None:
     assert result.oracle_solved == 1
     assert result.induced_plans_found == 1
     assert result.induced_executable_successes == 1
+    # Reactive baseline must not exploit the oracle-only shortcut.
     assert result.reactive_successes == 0
     assert result.invalid_induced_plans == 0
     assert result.mean_induced_plan_length == 2.0
