@@ -12,13 +12,13 @@ from agi_ai.benchmark import (
     PredictionMetrics,
     evaluate_held_out_transitions,
 )
+from agi_ai.cognition import CognitiveState, Concept, Relation
+from agi_ai.composition import find_relation_paths
 from agi_ai.conditional_benchmark import (
     ConditionalEffectBenchmarkResult,
     EffectPredictionMetrics,
     evaluate_conditional_effect_generalization,
 )
-from agi_ai.cognition import CognitiveState, Concept, Relation
-from agi_ai.composition import find_relation_paths
 from agi_ai.interventions import (
     InterventionEvidence,
     InterventionPair,
