@@ -27,8 +27,8 @@ def test_empirical_model_learns_repeated_state_action_transitions() -> None:
     prediction = model.predict(("ready",), "activate")
     probabilities = dict(prediction.probabilities)
     assert prediction.most_likely_state == ("on", "ready")
-    assert probabilities[("on", "ready")] == pytest.approx(3 / 4)
-    assert probabilities[("off", "ready")] == pytest.approx(1 / 4)
+    assert probabilities[("on", "ready")] == pytest.approx(3 / 5)
+    assert probabilities[("off", "ready")] == pytest.approx(2 / 5)
 
 
 def test_unseen_state_action_uses_global_empirical_prior() -> None:
