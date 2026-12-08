@@ -6,6 +6,12 @@ It does not claim to implement artificial general intelligence.
 
 from agi_ai.cognition import CognitiveState, Concept, Relation
 from agi_ai.composition import find_relation_paths
+from agi_ai.interventions import (
+    InterventionEvidence,
+    InterventionPair,
+    InterventionVerdict,
+    evaluate_precondition_interventions,
+)
 from agi_ai.model_induction import (
     EffectInduction,
     PreconditionsEvidence,
@@ -23,12 +29,16 @@ __all__ = [
     "CognitiveState",
     "Concept",
     "EffectInduction",
+    "InterventionEvidence",
+    "InterventionPair",
+    "InterventionVerdict",
     "ObservationKind",
     "PreconditionsEvidence",
     "Relation",
     "TransitionObservation",
     "WorldState",
     "__version__",
+    "evaluate_precondition_interventions",
     "find_plan",
     "find_relation_paths",
     "identify_contrastive_precondition_candidates",
