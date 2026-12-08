@@ -68,7 +68,7 @@ def test_held_out_benchmark_requires_all_environments_to_be_assigned() -> None:
         )
 
 
-def test_majority_effect_baseline_handles_variable_effects() -> None:
+def test_majority_effect_baseline_exposes_overgeneralized_variable_effect() -> None:
     samples = (
         sample("train-a", {"key"}, {"open", "alarm"}),
         sample("train-b", {"key"}, {"open"}),
@@ -80,5 +80,6 @@ def test_majority_effect_baseline_handles_variable_effects() -> None:
         test_environments=frozenset({"test-a"}),
         majority_threshold=0.5,
     )
-    assert result.majority_effect.exact_state_accuracy == 1.0
     assert result.induced.exact_state_accuracy == 1.0
+    assert result.majority_effect.exact_state_accuracy == 0.0
+    assert result.majority_effect.false_positive_facts == 1
