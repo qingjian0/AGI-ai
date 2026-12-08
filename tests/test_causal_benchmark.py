@@ -13,6 +13,7 @@ from agi_ai.causal_benchmark import (
     selection_association,
 )
 
+
 def test_observationally_equivalent_worlds_have_same_passive_distribution() -> None:
     direct, confounded = make_observationally_equivalent_pair(repeats=3)
     assert direct.observational == confounded.observational
