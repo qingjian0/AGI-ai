@@ -86,3 +86,18 @@ A result is only valid when it includes:
 ## Status
 
 This repository is at its initial foundation stage. No AGI capability, DeepSeek V4 parity, <=2 s TTFT, or >=200 tokens/s result is claimed yet.
+
+
+## Current research status (2026-12-08)
+
+The repository now contains:
+- a falsifiable architecture research program and two rounds of critical review;
+- a multi-axis AGI evaluation matrix covering interactive adaptation, continual learning, world models, planning, composition, calibration, and efficiency;
+- an immutable typed relational-state baseline;
+- bounded relational path composition;
+- a deterministic STRIPS-like world-transition simulator and bounded breadth-first planner;
+- GitHub Actions checks for unit tests and lint.
+
+These components are experimental baselines, not a trained neural model and not evidence of AGI. In particular, the current world model uses manually supplied action schemas; learning environment dynamics from experience remains an open research task.
+
+The latest code-validation run for the 0.3.0 implementation passed the Python test and lint jobs. Each subsequent code or test change must be validated against its exact commit SHA.
