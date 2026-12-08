@@ -105,7 +105,7 @@ Implemented:
 
 Belief states currently provide three-valued fact status and guard evaluation only; they are not yet connected to a belief-space planner, Bayesian state estimator, or probabilistic transition model. E017/E018 candidate rules are observational hypotheses, not causal conclusions. Synthetic fixtures validate benchmark mechanics and known failure modes, not real-world generalization or AGI.
 
-The latest implementation is version 0.10.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.
+The latest implementation is version 0.11.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.
 
 
 ## Active research update
