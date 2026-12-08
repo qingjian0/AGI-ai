@@ -25,6 +25,8 @@ grid-world query protocol:
   as blocked. It is intentionally not presented as a learned world model.
 - `split_cases_by_environment` enforces disjoint train/validation/test environment
   identities and exact coverage, preventing queries from one map leaking across splits.
+- `split_cases_by_topology_family` additionally keeps related topology families
+  disjoint, making structural transfer tests stricter than random query splits.
 
 ## Falsification boundary
 
@@ -35,9 +37,10 @@ stochastic dynamics, multi-step exploration policies, changing rules,
 uncertainty-calibrated answers, or learned latent representations.
 
 A correct answer on one environment does not establish generalization.
-Benchmark reports must split by environment identity and preferably by
-topology/rule family, not randomly split queries from the same map. The
-evaluator records environment count so that query-level scores cannot silently
+Benchmark reports must split by environment identity and, for structural
+transfer claims, by topology/rule family—not randomly split queries from the
+same map. Both split helpers require disjoint identities and exact coverage.
+The evaluator records environment count so query-level scores cannot silently
 hide a tiny number of repeated environments.
 
 ## Next required experiment
