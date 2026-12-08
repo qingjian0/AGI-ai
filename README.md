@@ -102,6 +102,10 @@ Implemented:
 - matched single-fact intervention pairs;
 - E014 environment-held-out state prediction and action-applicability benchmarks;
 - E015 held-out planning benchmark comparing induced planning, a fair one-step reactive baseline using the same learned action model, and oracle search.
+- E020 deterministic single-probe selection by predictive disagreement;
+- E021 structured search outcomes separating no-plan from bounded-search cutoffs;
+- E022 noisy Bayesian sequential experiment design with cost-aware information gain and posterior updates;
+- E023 environment-level reachability, intervention, and counterfactual queries from partial observations, with environment-identity split guards.
 
 Belief states currently provide three-valued fact status and guard evaluation only; they are not yet connected to a belief-space planner, Bayesian state estimator, or probabilistic transition model. E017/E018 candidate rules are observational hypotheses, not causal conclusions. Synthetic fixtures validate benchmark mechanics and known failure modes, not real-world generalization or AGI.
 
