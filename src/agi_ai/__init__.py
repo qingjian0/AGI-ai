@@ -53,7 +53,7 @@ from agi_ai.world_model import (
     simulate,
 )
 
-__version__ = "0.12.0"
+__version__ = "0.13.0"
 
 __all__ = [
     "ActionOutcome",

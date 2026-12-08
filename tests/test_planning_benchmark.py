@@ -110,3 +110,24 @@ def test_planning_benchmark_rejects_environment_leakage() -> None:
         assert "disjoint" in str(error)
     else:
         raise AssertionError("overlapping train/test environments must be rejected")
+
+def test_planning_benchmark_reports_search_cutoffs_separately() -> None:
+    actions = (
+        ActionSchema("take_key", add_effects=frozenset({"has_key"})),
+        ActionSchema("extra", add_effects=frozenset({"extra_fact"})),
+    )
+    task = PlanningTask(
+        environment_id="test-budget",
+        initial_state=WorldState(),
+        goal_facts=frozenset({"unreachable_goal"}),
+        ground_truth_actions=actions,
+        max_expansions=1,
+    )
+    result = evaluate_held_out_planning(
+        training_data(),
+        (task,),
+        train_environments=frozenset({"train-a", "train-b"}),
+        test_environments=frozenset({"test-budget"}),
+    )
+    assert result.oracle_expansion_limited == 1
+    assert result.oracle_proven_no_plan == 0

@@ -8,7 +8,13 @@ from agi_ai.model_induction import (
     induce_effects,
 )
 from agi_ai.observations import ActionOutcome, ObservationKind, TransitionObservation
-from agi_ai.world_model import ActionSchema, WorldState, find_plan, simulate
+from agi_ai.world_model import (
+    ActionSchema,
+    PlanSearchStatus,
+    WorldState,
+    search_plan,
+    simulate,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,7 +50,13 @@ class PlanningTask:
 class PlanningBenchmarkResult:
     tasks: int
     oracle_solved: int
+    oracle_proven_no_plan: int
+    oracle_depth_limited: int
+    oracle_expansion_limited: int
     induced_plans_found: int
+    induced_proven_no_plan: int
+    induced_depth_limited: int
+    induced_expansion_limited: int
     induced_executable_successes: int
     reactive_successes: int
     invalid_induced_plans: int
@@ -139,8 +151,7 @@ def evaluate_held_out_planning(
 
     Both learned strategies use the same experience-induced action schemas.
     Ground-truth schemas are used only for oracle search and post-hoc execution
-    validation. Training observations and held-out tasks must belong to disjoint
-    environment sets.
+    validation. Search cutoffs are reported separately from proven no-plan cases.
     """
     if not train_environments or not test_environments:
         raise ValueError("train and test environment sets must be non-empty")
@@ -161,33 +172,45 @@ def evaluate_held_out_planning(
     )
     induced_actions = _induce_action_schemas(observations)
 
-    oracle_solved = 0
-    induced_plans_found = 0
-    induced_successes = 0
-    reactive_successes = 0
-    invalid_induced = 0
+    oracle_solved = oracle_no_plan = oracle_depth = oracle_expansion = 0
+    induced_found = induced_no_plan = induced_depth = induced_expansion = 0
+    induced_successes = reactive_successes = invalid_induced = 0
     plan_lengths: list[int] = []
 
     for task in tasks:
-        oracle_plan = find_plan(
+        oracle_search = search_plan(
             task.initial_state,
             task.ground_truth_actions,
             task.goal_facts,
             max_depth=task.max_depth,
             max_expansions=task.max_expansions,
         )
-        if oracle_plan is not None:
+        if oracle_search.status is PlanSearchStatus.FOUND:
             oracle_solved += 1
+        elif oracle_search.status is PlanSearchStatus.NO_PLAN:
+            oracle_no_plan += 1
+        elif oracle_search.status is PlanSearchStatus.DEPTH_LIMIT:
+            oracle_depth += 1
+        else:
+            oracle_expansion += 1
 
-        induced_plan = find_plan(
+        induced_search = search_plan(
             task.initial_state,
             induced_actions,
             task.goal_facts,
             max_depth=task.max_depth,
             max_expansions=task.max_expansions,
         )
+        induced_plan = induced_search.plan
+        if induced_search.status is PlanSearchStatus.NO_PLAN:
+            induced_no_plan += 1
+        elif induced_search.status is PlanSearchStatus.DEPTH_LIMIT:
+            induced_depth += 1
+        elif induced_search.status is PlanSearchStatus.EXPANSION_LIMIT:
+            induced_expansion += 1
+
         if induced_plan is not None:
-            induced_plans_found += 1
+            induced_found += 1
             plan_lengths.append(len(induced_plan))
             if _execute_candidate_plan(
                 task.initial_state,
@@ -217,7 +240,13 @@ def evaluate_held_out_planning(
     return PlanningBenchmarkResult(
         tasks=len(tasks),
         oracle_solved=oracle_solved,
-        induced_plans_found=induced_plans_found,
+        oracle_proven_no_plan=oracle_no_plan,
+        oracle_depth_limited=oracle_depth,
+        oracle_expansion_limited=oracle_expansion,
+        induced_plans_found=induced_found,
+        induced_proven_no_plan=induced_no_plan,
+        induced_depth_limited=induced_depth,
+        induced_expansion_limited=induced_expansion,
         induced_executable_successes=induced_successes,
         reactive_successes=reactive_successes,
         invalid_induced_plans=invalid_induced,
