@@ -77,7 +77,9 @@ __all__ = [
     "InterventionVerdict",
     "ObservationKind",
     "PlanningBenchmarkResult",
-    "PlanSearchResult",\n    "PlanSearchStatus",\n    "PlanningTask",
+    "PlanSearchResult",
+    "PlanSearchStatus",
+    "PlanningTask",
     "PreconditionsEvidence",
     "PredictionMetrics",
     "Relation",
@@ -95,5 +97,6 @@ __all__ = [
     "induce_conditional_effect_candidates",
     "induce_effects",
     "select_discriminating_experiment",
-    "search_plan",\n    "simulate",
+    "search_plan",
+    "simulate",
 ]
