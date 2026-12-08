@@ -27,10 +27,13 @@ class GridEnvironment:
     blocked: frozenset[Cell]
     start: Cell
     goal: Cell
+    topology_family: str = "default"
 
     def __post_init__(self) -> None:
         if not isinstance(self.environment_id, str) or not self.environment_id.strip():
             raise ValueError("environment_id must not be empty")
+        if not isinstance(self.topology_family, str) or not self.topology_family.strip():
+            raise ValueError("topology_family must not be empty")
         if (
             isinstance(self.width, bool) or not isinstance(self.width, int)
             or isinstance(self.height, bool) or not isinstance(self.height, int)
@@ -137,6 +140,7 @@ class EnvironmentQuery:
 @dataclass(frozen=True, slots=True)
 class BenchmarkCase:
     environment_id: str
+    topology_family: str
     observation: GridObservation
     query: EnvironmentQuery
     expected: bool
@@ -279,7 +283,10 @@ def make_benchmark_case(
             expected = after
         else:
             expected = environment.is_reachable() != after
-    return BenchmarkCase(environment.environment_id, observation, query, expected)
+    return BenchmarkCase(
+        environment.environment_id, environment.topology_family,
+        observation, query, expected,
+    )
 
 
 def split_cases_by_environment(
@@ -311,6 +318,38 @@ def split_cases_by_environment(
         tuple(case for case in cases if case.environment_id in train_ids),
         tuple(case for case in cases if case.environment_id in validation_ids),
         tuple(case for case in cases if case.environment_id in test_ids),
+    )
+
+
+def split_cases_by_topology_family(
+    cases: tuple[BenchmarkCase, ...],
+    *,
+    train_families: frozenset[str],
+    validation_families: frozenset[str],
+    test_families: frozenset[str],
+) -> EnvironmentSplit:
+    """Partition by topology family, preventing related maps crossing splits."""
+    groups = (train_families, validation_families, test_families)
+    if any(not group for group in groups):
+        raise ValueError("train, validation, and test family sets must be non-empty")
+    if (
+        train_families & validation_families
+        or train_families & test_families
+        or validation_families & test_families
+    ):
+        raise ValueError("topology families must be disjoint across splits")
+    assigned = train_families | validation_families | test_families
+    observed = {case.topology_family for case in cases}
+    if observed != assigned:
+        missing = sorted(observed - assigned)
+        unused = sorted(assigned - observed)
+        raise ValueError(
+            f"family sets must exactly cover cases (unassigned={missing}, unused={unused})"
+        )
+    return EnvironmentSplit(
+        tuple(case for case in cases if case.topology_family in train_families),
+        tuple(case for case in cases if case.topology_family in validation_families),
+        tuple(case for case in cases if case.topology_family in test_families),
     )
 
 
