@@ -15,6 +15,29 @@ def test_action_applies_add_and_delete_effects() -> None:
     assert action.apply(state).facts == frozenset({"at_start", "door_open"})
 
 
+def test_world_state_freezes_mutable_fact_inputs() -> None:
+    facts = {"at_start"}
+    state = WorldState(facts)
+    facts.add("mutated_later")
+
+    assert state.facts == frozenset({"at_start"})
+
+
+def test_action_schema_freezes_mutable_fact_inputs() -> None:
+    preconditions = {"has_key"}
+    action = ActionSchema("unlock", preconditions=preconditions)
+    preconditions.add("mutated_later")
+
+    assert action.preconditions == frozenset({"has_key"})
+
+
+def test_world_state_rejects_empty_or_non_string_facts() -> None:
+    with pytest.raises(ValueError, match="non-empty strings"):
+        WorldState(frozenset({"valid", "  "}))
+    with pytest.raises(ValueError, match="non-empty strings"):
+        WorldState(frozenset({"valid", 3}))
+
+
 def test_action_rejects_missing_preconditions() -> None:
     action = ActionSchema("open", preconditions=frozenset({"has_key"}))
     with pytest.raises(ValueError, match="missing preconditions"):

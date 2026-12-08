@@ -11,9 +11,14 @@ from collections import deque
 from dataclasses import dataclass
 
 
-def _validate_facts(values: frozenset[str], field_name: str) -> None:
-    if any(not value.strip() for value in values):
-        raise ValueError(f"{field_name} must not contain empty facts")
+def _freeze_facts(values: frozenset[str], field_name: str) -> frozenset[str]:
+    try:
+        frozen = frozenset(values)
+    except TypeError as error:
+        raise ValueError(f"{field_name} must be an iterable of strings") from error
+    if any(not isinstance(value, str) or not value.strip() for value in frozen):
+        raise ValueError(f"{field_name} must contain non-empty strings")
+    return frozen
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,7 +28,7 @@ class WorldState:
     facts: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
-        _validate_facts(self.facts, "facts")
+        object.__setattr__(self, "facts", _freeze_facts(self.facts, "facts"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,11 +41,17 @@ class ActionSchema:
     delete_effects: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
-        if not self.name.strip():
+        if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError("action name must not be empty")
-        _validate_facts(self.preconditions, "preconditions")
-        _validate_facts(self.add_effects, "add_effects")
-        _validate_facts(self.delete_effects, "delete_effects")
+        object.__setattr__(
+            self, "preconditions", _freeze_facts(self.preconditions, "preconditions")
+        )
+        object.__setattr__(
+            self, "add_effects", _freeze_facts(self.add_effects, "add_effects")
+        )
+        object.__setattr__(
+            self, "delete_effects", _freeze_facts(self.delete_effects, "delete_effects")
+        )
         if self.add_effects & self.delete_effects:
             raise ValueError("a fact cannot be both added and deleted")
 
@@ -91,7 +102,7 @@ def find_plan(
         raise ValueError("max_depth must be non-negative")
     if max_expansions < 1:
         raise ValueError("max_expansions must be at least 1")
-    _validate_facts(goal_facts, "goal_facts")
+    goal_facts = _freeze_facts(goal_facts, "goal_facts")
 
     if goal_facts <= initial_state.facts:
         return ()
