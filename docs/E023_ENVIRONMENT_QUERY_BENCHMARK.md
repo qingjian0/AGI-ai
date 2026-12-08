@@ -23,6 +23,8 @@ grid-world query protocol:
   to the predictor.
 - `predict_observed_only` is a conservative baseline that treats unknown cells
   as blocked. It is intentionally not presented as a learned world model.
+- `split_cases_by_environment` enforces disjoint train/validation/test environment
+  identities and exact coverage, preventing queries from one map leaking across splits.
 
 ## Falsification boundary
 
