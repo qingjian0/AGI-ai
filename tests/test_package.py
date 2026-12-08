@@ -22,6 +22,7 @@ def test_environment_query_api_is_exported() -> None:
         evaluate_environment_queries,
         make_benchmark_case,
         split_cases_by_environment,
+        split_cases_by_topology_family,
     )
 
     assert all((
@@ -34,4 +35,5 @@ def test_environment_query_api_is_exported() -> None:
         evaluate_environment_queries,
         make_benchmark_case,
         split_cases_by_environment,
+        split_cases_by_topology_family,
     ))
