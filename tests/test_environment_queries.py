@@ -122,3 +122,14 @@ def test_environment_split_prevents_query_level_leakage() -> None:
             validation_ids=frozenset({"validation-a"}),
             test_ids=frozenset({"test-a"}),
         )
+
+
+def test_query_rejects_untyped_kind_and_case_rejects_inconsistent_observation() -> None:
+    env = corridor(blocked=frozenset({(1, 1)}))
+    with pytest.raises(TypeError, match="QueryKind"):
+        EnvironmentQuery("bad-kind", "reachability")  # type: ignore[arg-type]
+    inconsistent = observe_cells(corridor(), frozenset({(1, 1)}))
+    with pytest.raises(ValueError, match="blocked environment cell"):
+        make_benchmark_case(
+            env, inconsistent, EnvironmentQuery("r", QueryKind.REACHABILITY)
+        )
