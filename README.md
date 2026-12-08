@@ -85,19 +85,20 @@ A result is only valid when it includes:
 
 ## Status
 
-This repository is at its initial foundation stage. No AGI capability, DeepSeek V4 parity, <=2 s TTFT, or >=200 tokens/s result is claimed yet.
-
+This repository contains research and engineering baselines. No AGI capability, DeepSeek V4 parity, <=2 s TTFT, or >=200 tokens/s result is claimed.
 
 ## Current research status (2026-12-08)
 
-The repository now contains:
-- a falsifiable architecture research program and two rounds of critical review;
-- a multi-axis AGI evaluation matrix covering interactive adaptation, continual learning, world models, planning, composition, calibration, and efficiency;
-- an immutable typed relational-state baseline;
-- bounded relational path composition;
-- a deterministic STRIPS-like world-transition simulator and bounded breadth-first planner;
-- GitHub Actions checks for unit tests and lint.
+Implemented:
+- architecture research and critical-review documents;
+- multi-axis AGI evaluation matrix and measurement protocol;
+- typed cognitive-state and relational-composition primitives;
+- deterministic STRIPS-like simulator and bounded planner;
+- provenance-aware transition observations;
+- invariant/variable effect induction and contrastive precondition candidates;
+- matched single-fact intervention pairs;
+- E014 environment-held-out transition prediction harness with no-change and majority-effect baselines.
 
-These components are experimental baselines, not a trained neural model and not evidence of AGI. In particular, the current world model uses manually supplied action schemas; learning environment dynamics from experience remains an open research task.
+E014 currently evaluates accepted, direct, deterministic symbolic transitions. Its included unit fixtures prove benchmark mechanics, not empirical generalization in real environments. Rejected-action prediction, conditional/stochastic dynamics, partial observability, calibration, multi-step rollout drift, and planning utility remain open.
 
-The latest code-validation run for the 0.3.0 implementation passed the Python test and lint jobs. Each subsequent code or test change must be validated against its exact commit SHA.
+The latest implementation is version 0.5.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.
