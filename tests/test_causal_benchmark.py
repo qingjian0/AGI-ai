@@ -1,9 +1,9 @@
 import pytest
 
 from agi_ai.causal_benchmark import (
-    behavior_policy_value,
     CausalDataset,
     CausalRecord,
+    behavior_policy_value,
     interventional_action_effect,
     interventional_effect,
     make_observationally_equivalent_pair,
