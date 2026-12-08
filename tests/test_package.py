@@ -9,3 +9,25 @@ def test_structured_search_api_is_exported() -> None:
     assert PlanSearchResult is not None
     assert PlanSearchStatus is not None
     assert search_plan is not None
+
+
+def test_environment_query_api_is_exported() -> None:
+    from agi_ai import (
+        EnvironmentQuery,
+        EnvironmentQueryResult,
+        GridEnvironment,
+        GridObservation,
+        QueryKind,
+        evaluate_environment_queries,
+        make_benchmark_case,
+    )
+
+    assert all((
+        EnvironmentQuery,
+        EnvironmentQueryResult,
+        GridEnvironment,
+        GridObservation,
+        QueryKind,
+        evaluate_environment_queries,
+        make_benchmark_case,
+    ))
