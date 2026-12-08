@@ -97,8 +97,8 @@ Implemented:
 - provenance-aware transition observations;
 - invariant/variable effect induction and contrastive precondition candidates;
 - matched single-fact intervention pairs;
-- E014 environment-held-out transition prediction harness with no-change and majority-effect baselines.
+- E014 environment-held-out state prediction and action-applicability benchmarks, with no-change/majority baselines and hidden-condition falsification cases.
 
-E014 currently evaluates accepted, direct, deterministic symbolic transitions. Its included unit fixtures prove benchmark mechanics, not empirical generalization in real environments. Rejected-action prediction, conditional/stochastic dynamics, partial observability, calibration, multi-step rollout drift, and planning utility remain open.
+E014 currently evaluates accepted, direct, deterministic symbolic state transitions and accepted/rejected action outcomes. Unit fixtures validate split discipline, metric computation, and known failure modes; they are not empirical evidence of generalization in real environments. Stochastic dynamics, calibrated uncertainty, partial observability, conditional transition effects, multi-step rollout drift, and planning utility remain open.
 
-The latest implementation is version 0.5.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.
+The latest implementation is version 0.6.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.
