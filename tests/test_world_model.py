@@ -48,8 +48,13 @@ def test_simulation_returns_full_state_trace() -> None:
 
 def test_breadth_first_planner_finds_shortest_plan() -> None:
     actions = (
+        ActionSchema("find_map", add_effects=frozenset({"has_map"})),
         ActionSchema("take_key", add_effects=frozenset({"has_key"})),
-        ActionSchema("open_by_force", add_effects=frozenset({"door_open"})),
+        ActionSchema(
+            "find_key",
+            preconditions=frozenset({"has_map"}),
+            add_effects=frozenset({"has_key"}),
+        ),
         ActionSchema(
             "unlock",
             preconditions=frozenset({"has_key"}),
@@ -57,9 +62,11 @@ def test_breadth_first_planner_finds_shortest_plan() -> None:
         ),
     )
 
-    plan = find_plan(WorldState(), actions, frozenset({"door_open"}))
+    plan = find_plan(
+        WorldState(), actions, frozenset({"has_key", "door_open"})
+    )
     assert plan is not None
-    assert tuple(action.name for action in plan) == ("open_by_force",)
+    assert tuple(action.name for action in plan) == ("take_key", "unlock")
 
 
 def test_planner_respects_depth_budget() -> None:
