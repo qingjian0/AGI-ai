@@ -48,8 +48,11 @@ from agi_ai.world_model import (
     ActionSchema,
     ConditionalEffect,
     FactCondition,
+    PlanSearchResult,
+    PlanSearchStatus,
     WorldState,
     find_plan,
+    search_plan,
     simulate,
 )
 
