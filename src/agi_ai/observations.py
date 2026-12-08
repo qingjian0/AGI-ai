@@ -53,7 +53,7 @@ class TransitionObservation:
         if not isinstance(self.observed_at, str):
             raise TypeError("observed_at must be an ISO-8601 string")
         try:
-            timestamp = datetime.fromisoformat(self.observed_at.replace("Z", "+00:00"))
+            timestamp = datetime.fromisoformat(self.observed_at)
         except ValueError as error:
             raise ValueError("observed_at must be a valid ISO-8601 timestamp") from error
         if timestamp.tzinfo is None or timestamp.utcoffset() is None:
