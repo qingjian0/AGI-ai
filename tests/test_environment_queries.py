@@ -96,3 +96,29 @@ def test_invalid_intervention_endpoint_is_rejected() -> None:
     env = corridor()
     with pytest.raises(ValueError, match="start or goal"):
         env.is_reachable(override=((0, 1), True))
+
+
+def test_environment_split_prevents_query_level_leakage() -> None:
+    from agi_ai.environment_queries import split_cases_by_environment
+
+    cases = []
+    for env_id in ("train-a", "validation-a", "test-a"):
+        env = GridEnvironment(env_id, 5, 3, frozenset(), (0, 1), (4, 1))
+        observation = observe_cells(env, frozenset({(1, 1), (2, 1), (3, 1)}))
+        cases.append(make_benchmark_case(
+            env, observation, EnvironmentQuery("same-query-id", QueryKind.REACHABILITY)
+        ))
+    split = split_cases_by_environment(
+        tuple(cases),
+        train_ids=frozenset({"train-a"}),
+        validation_ids=frozenset({"validation-a"}),
+        test_ids=frozenset({"test-a"}),
+    )
+    assert len(split.train) == len(split.validation) == len(split.test) == 1
+    with pytest.raises(ValueError, match="disjoint"):
+        split_cases_by_environment(
+            tuple(cases),
+            train_ids=frozenset({"train-a", "validation-a"}),
+            validation_ids=frozenset({"validation-a"}),
+            test_ids=frozenset({"test-a"}),
+        )
