@@ -29,8 +29,13 @@ class GridEnvironment:
     goal: Cell
 
     def __post_init__(self) -> None:
-        if not self.environment_id.strip():
+        if not isinstance(self.environment_id, str) or not self.environment_id.strip():
             raise ValueError("environment_id must not be empty")
+        if (
+            isinstance(self.width, bool) or not isinstance(self.width, int)
+            or isinstance(self.height, bool) or not isinstance(self.height, int)
+        ):
+            raise TypeError("grid dimensions must be integers")
         if self.width < 2 or self.height < 2:
             raise ValueError("grid dimensions must be at least 2")
         for name, cell in (("start", self.start), ("goal", self.goal)):
@@ -85,8 +90,15 @@ class GridObservation:
     observed_blocked: frozenset[Cell]
 
     def __post_init__(self) -> None:
+        if (
+            isinstance(self.width, bool) or not isinstance(self.width, int)
+            or isinstance(self.height, bool) or not isinstance(self.height, int)
+        ):
+            raise TypeError("grid dimensions must be integers")
         if self.width < 2 or self.height < 2:
             raise ValueError("grid dimensions must be at least 2")
+        if self.start == self.goal:
+            raise ValueError("start and goal must be different")
         for cell in self.observed_open | self.observed_blocked | {self.start, self.goal}:
             if not _inside(cell, self.width, self.height):
                 raise ValueError("observed cells and endpoints must be inside the grid")
@@ -111,8 +123,10 @@ class EnvironmentQuery:
     intervention_blocked: bool | None = None
 
     def __post_init__(self) -> None:
-        if not self.query_id.strip():
+        if not isinstance(self.query_id, str) or not self.query_id.strip():
             raise ValueError("query_id must not be empty")
+        if not isinstance(self.kind, QueryKind):
+            raise TypeError("kind must be a QueryKind")
         if self.kind is QueryKind.REACHABILITY:
             if self.intervention_cell is not None or self.intervention_blocked is not None:
                 raise ValueError("reachability query cannot include an intervention")
@@ -242,6 +256,10 @@ def make_benchmark_case(
         observation.width, observation.height, observation.start, observation.goal
     ):
         raise ValueError("observation does not belong to the supplied environment")
+    if observation.observed_open & environment.blocked:
+        raise ValueError("observation labels a blocked environment cell as open")
+    if not observation.observed_blocked <= environment.blocked:
+        raise ValueError("observation labels an open environment cell as blocked")
     if query.kind is QueryKind.REACHABILITY:
         expected = environment.is_reachable()
     else:
