@@ -1,6 +1,6 @@
 # E024 — Separate predictive, control, and causal claims in learned world models
 
-Status: experiment specification; implementation and empirical results are pending. This proposal extends the existing E011–E023 harness. It does not claim that a learned latent world model or causal representation has been implemented.
+Status: protocol and deterministic identifiability fixtures implemented; learned causal inference, probabilistic dynamics, neural latent models, and empirical generalization results remain pending. This does not claim that a learned latent world model or causal representation has been implemented.
 
 ## Research question
 
@@ -131,7 +131,7 @@ Report negative results and per-family breakdowns. No single aggregate accuracy 
 - E020–E022 provide limited probe selection and noisy Bayesian experiment design; they do not yet learn intervention assignment models or estimate statistical power.
 - E023 provides partial-observation environment queries in deterministic grids; it is not a causal world-model benchmark.
 
-E024 therefore adds a missing evaluation contract before any candidate latent model is promoted. The next implementation should start with the confounding, observational-equivalence, and policy-equivalence fixtures, then add the first learned probabilistic transition baseline. Neural latent models should be compared only after the interface and evaluation leakage checks are executable.
+E024 adds an evaluation contract and a first executable confounding/observational-equivalence fixture. The fixture constructs two mechanisms with identical passive distributions but different interventional effects. Tests verify that passive association cannot distinguish them and balanced interventions can. Next: add selection-bias and policy-equivalence fixtures, then implement and compare the first learned probabilistic transition baseline. Neural latent models should be compared only after the interface and evaluation leakage checks are executable.
 
 ## Research references
 
