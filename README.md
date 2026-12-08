@@ -105,9 +105,12 @@ Implemented:
 
 Belief states currently provide three-valued fact status and guard evaluation only; they are not yet connected to a belief-space planner, Bayesian state estimator, or probabilistic transition model. E017/E018 candidate rules are observational hypotheses, not causal conclusions. Synthetic fixtures validate benchmark mechanics and known failure modes, not real-world generalization or AGI.
 
-The latest implementation is version 0.11.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.
+The latest implementation is version 0.12.0. GitHub Actions must pass for the exact resulting commit before this increment is considered validated. The world model remains symbolic and does not yet learn latent or continuous dynamics.
 
 
 ## Active research update
 
 E020 adds a budget-aware single-probe selector using predictive disagreement over deterministic hypotheses; it is not yet a sequential causal discovery agent. Research Review 003 incorporates 2026 evidence on environment-level world-model queries and experimental-design failures. The latest implementation is version 0.11.0.
+
+
+E021 adds structured search outcomes so bounded-search cutoffs are not mislabeled as proven unsolvability. The compatibility find_plan API is retained.

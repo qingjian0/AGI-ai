@@ -53,7 +53,7 @@ from agi_ai.world_model import (
     simulate,
 )
 
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 
 __all__ = [
     "ActionOutcome",
@@ -77,7 +77,7 @@ __all__ = [
     "InterventionVerdict",
     "ObservationKind",
     "PlanningBenchmarkResult",
-    "PlanningTask",
+    "PlanSearchResult",\n    "PlanSearchStatus",\n    "PlanningTask",
     "PreconditionsEvidence",
     "PredictionMetrics",
     "Relation",
@@ -95,5 +95,5 @@ __all__ = [
     "induce_conditional_effect_candidates",
     "induce_effects",
     "select_discriminating_experiment",
-    "simulate",
+    "search_plan",\n    "simulate",
 ]
