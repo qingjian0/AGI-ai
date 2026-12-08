@@ -3,16 +3,19 @@ import pytest
 from agi_ai.causal_benchmark import (
     CausalDataset,
     CausalRecord,
-    interventional_effect,
-    make_observationally_equivalent_pair,
-    observational_association,
+    PolicyCausalDataset,
+    PolicyOutcome,
+    SelectionBiasDataset,
+    SelectionRecord,
     behavior_policy_value,
     interventional_action_effect,
+    interventional_effect,
+    make_observationally_equivalent_pair,
     make_policy_equivalent_pair,
     make_selection_bias_dataset,
+    observational_association,
     selection_association,
 )
-
 
 def test_observationally_equivalent_worlds_have_same_passive_distribution() -> None:
     direct, confounded = make_observationally_equivalent_pair(repeats=3)
