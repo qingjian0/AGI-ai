@@ -2,7 +2,7 @@ from agi_ai import PlanSearchResult, PlanSearchStatus, __version__, search_plan
 
 
 def test_package_version_is_defined() -> None:
-    assert __version__ == "0.13.0"
+    assert __version__ == "0.14.0"
 
 
 def test_structured_search_api_is_exported() -> None:
