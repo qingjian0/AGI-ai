@@ -30,6 +30,7 @@ from agi_ai.world_model import ActionSchema, WorldState, find_plan, simulate
 __version__ = "0.5.0"
 
 __all__ = [
+    "__version__",
     "ActionOutcome",
     "ActionSchema",
     "BenchmarkResult",
@@ -46,7 +47,6 @@ __all__ = [
     "Relation",
     "TransitionObservation",
     "WorldState",
-    "__version__",
     "evaluate_held_out_transitions",
     "evaluate_precondition_interventions",
     "find_plan",
