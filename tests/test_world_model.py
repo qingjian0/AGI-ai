@@ -86,7 +86,7 @@ def test_negative_condition_activates_effect_when_fact_is_absent() -> None:
         ),
     )
     assert action.apply(WorldState()).facts == frozenset({"normal_mode"})
-    assert action.apply(WorldState(frozenset({"emergency"}))).facts == frozenset()
+    assert action.apply(WorldState(frozenset({"emergency"}))).facts == frozenset({"emergency"})
 
 
 def test_overlapping_conditional_effects_detect_conflicts_at_runtime() -> None:
