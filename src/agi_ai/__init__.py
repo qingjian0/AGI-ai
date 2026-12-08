@@ -19,6 +19,11 @@ from agi_ai.conditional_benchmark import (
     EffectPredictionMetrics,
     evaluate_conditional_effect_generalization,
 )
+from agi_ai.experiment_design import (
+    ExperimentCandidate,
+    ExperimentSelection,
+    select_discriminating_experiment,
+)
 from agi_ai.interventions import (
     InterventionEvidence,
     InterventionPair,
@@ -48,7 +53,7 @@ from agi_ai.world_model import (
     simulate,
 )
 
-__version__ = "0.10.0"
+__version__ = "0.11.0"
 
 __all__ = [
     "ActionOutcome",
@@ -64,6 +69,8 @@ __all__ = [
     "EffectInduction",
     "EffectPredictionMetrics",
     "EnvironmentSample",
+    "ExperimentCandidate",
+    "ExperimentSelection",
     "FactCondition",
     "InterventionEvidence",
     "InterventionPair",
@@ -87,5 +94,6 @@ __all__ = [
     "identify_contrastive_precondition_candidates",
     "induce_conditional_effect_candidates",
     "induce_effects",
+    "select_discriminating_experiment",
     "simulate",
 ]
