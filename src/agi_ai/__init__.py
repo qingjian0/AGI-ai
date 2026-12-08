@@ -20,9 +20,11 @@ from agi_ai.interventions import (
     evaluate_precondition_interventions,
 )
 from agi_ai.model_induction import (
+    ConditionalEffectCandidate,
     EffectInduction,
     PreconditionsEvidence,
     identify_contrastive_precondition_candidates,
+    induce_conditional_effect_candidates,
     induce_effects,
 )
 from agi_ai.observations import ActionOutcome, ObservationKind, TransitionObservation
@@ -50,6 +52,7 @@ __all__ = [
     "CognitiveState",
     "Concept",
     "ConditionalEffect",
+    "ConditionalEffectCandidate",
     "EffectInduction",
     "EnvironmentSample",
     "FactCondition",
@@ -71,6 +74,7 @@ __all__ = [
     "find_plan",
     "find_relation_paths",
     "identify_contrastive_precondition_candidates",
+    "induce_conditional_effect_candidates",
     "induce_effects",
     "simulate",
 ]

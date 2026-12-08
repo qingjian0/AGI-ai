@@ -8,6 +8,7 @@ from agi_ai.observations import (
     ObservationKind,
     TransitionObservation,
 )
+from agi_ai.world_model import FactCondition
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,6 +28,18 @@ class PreconditionsEvidence:
     fact: str
     positive_support: int
     negative_support: int
+
+
+@dataclass(frozen=True, slots=True)
+class ConditionalEffectCandidate:
+    """Single-literal observational guard hypothesis, not a causal conclusion."""
+
+    action: str
+    effect_kind: str
+    effect_fact: str
+    condition: FactCondition
+    effect_present_support: int
+    effect_absent_support: int
 
 
 def _eligible_observations(
@@ -118,3 +131,69 @@ def identify_contrastive_precondition_candidates(
         PreconditionsEvidence(fact, len(positives), len(negatives))
         for fact in sorted(candidates)
     )
+
+
+def induce_conditional_effect_candidates(
+    observations: tuple[TransitionObservation, ...],
+    action: str,
+    *,
+    min_confidence: float = 0.0,
+) -> tuple[ConditionalEffectCandidate, ...]:
+    """Find perfectly separating single-fact guards for variable action effects.
+
+    Only accepted direct transitions are used. For each effect that appears in
+    some but not all examples, a positive or negative pre-state fact is returned
+    when it perfectly separates effect-present from effect-absent examples.
+    These are observational hypotheses: confounding and correlated features are
+    not resolved without interventions and held-out evaluation.
+    """
+    samples = tuple(
+        item for item in _eligible_observations(
+            observations, action, min_confidence, include_inferred=False
+        )
+        if item.outcome is ActionOutcome.ACCEPTED and item.state_after is not None
+    )
+    if len(samples) < 2:
+        return ()
+
+    before_facts = frozenset().union(*(item.state_before.facts for item in samples))
+    candidates: list[ConditionalEffectCandidate] = []
+    for effect_kind in ("add", "delete"):
+        deltas = tuple(
+            (item.state_after.facts - item.state_before.facts)
+            if effect_kind == "add"
+            else (item.state_before.facts - item.state_after.facts)
+            for item in samples
+        )
+        effect_facts = frozenset().union(*deltas)
+        for effect_fact in sorted(effect_facts):
+            present = tuple(
+                item for item, delta in zip(samples, deltas, strict=True)
+                if effect_fact in delta
+            )
+            absent = tuple(
+                item for item, delta in zip(samples, deltas, strict=True)
+                if effect_fact not in delta
+            )
+            if not present or not absent:
+                continue
+            for fact in sorted(before_facts):
+                if all(fact in item.state_before.facts for item in present) and all(
+                    fact not in item.state_before.facts for item in absent
+                ):
+                    candidates.append(
+                        ConditionalEffectCandidate(
+                            action, effect_kind, effect_fact,
+                            FactCondition(fact, True), len(present), len(absent)
+                        )
+                    )
+                if all(fact not in item.state_before.facts for item in present) and all(
+                    fact in item.state_before.facts for item in absent
+                ):
+                    candidates.append(
+                        ConditionalEffectCandidate(
+                            action, effect_kind, effect_fact,
+                            FactCondition(fact, False), len(present), len(absent)
+                        )
+                    )
+    return tuple(candidates)
