@@ -1,6 +1,6 @@
 # E024 — Separate predictive, control, and causal claims in learned world models
 
-Status: protocol and deterministic identifiability fixtures implemented; learned causal inference, probabilistic dynamics, neural latent models, and empirical generalization results remain pending. This does not claim that a learned latent world model or causal representation has been implemented.
+Status: protocol plus deterministic confounding, selection-bias, and policy-equivalence fixtures implemented; learned causal inference, probabilistic dynamics, neural latent models, and empirical generalization results remain pending. These fixtures are evaluators, not learned causal models.
 
 ## Research question
 
@@ -131,7 +131,7 @@ Report negative results and per-family breakdowns. No single aggregate accuracy 
 - E020–E022 provide limited probe selection and noisy Bayesian experiment design; they do not yet learn intervention assignment models or estimate statistical power.
 - E023 provides partial-observation environment queries in deterministic grids; it is not a causal world-model benchmark.
 
-E024 adds an evaluation contract and a first executable confounding/observational-equivalence fixture. The fixture constructs two mechanisms with identical passive distributions but different interventional effects. Tests verify that passive association cannot distinguish them and balanced interventions can. Next: add selection-bias and policy-equivalence fixtures, then implement and compare the first learned probabilistic transition baseline. Neural latent models should be compared only after the interface and evaluation leakage checks are executable.
+E024 adds executable falsification fixtures for three distinct failure modes. First, observationally equivalent direct-effect and hidden-confounder mechanisms have identical passive distributions but different interventional effects. Second, X and Y are independent in the population, while conditioning on a collider-like selection variable creates a spurious association. Third, two mechanisms have identical value under a restricted behavior policy but disagree on an untried action's intervention effect. These fixtures establish that passive fit, selected-sample association, and policy return each leave causal ambiguity. They do not yet test a learned predictor. Next: implement and compare a learned probabilistic transition baseline with strict train/test environment separation, calibration, and abstention.
 
 ## Research references
 
