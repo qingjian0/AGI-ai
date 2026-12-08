@@ -39,17 +39,17 @@ from agi_ai.model_induction import (
     induce_effects,
 )
 from agi_ai.observations import ActionOutcome, ObservationKind, TransitionObservation
+from agi_ai.planning_benchmark import (
+    PlanningBenchmarkResult,
+    PlanningTask,
+    evaluate_held_out_planning,
+)
 from agi_ai.sequential_experiment import (
     NoisyExperiment,
     SequentialExperimentSelection,
     expected_information_gain,
     select_next_experiment,
     update_posterior,
-)
-from agi_ai.planning_benchmark import (
-    PlanningBenchmarkResult,
-    PlanningTask,
-    evaluate_held_out_planning,
 )
 from agi_ai.world_model import (
     ActionSchema,
@@ -91,10 +91,10 @@ __all__ = [
     "PlanSearchStatus",
     "PlanningBenchmarkResult",
     "PlanningTask",
-    "SequentialExperimentSelection",
     "PreconditionsEvidence",
     "PredictionMetrics",
     "Relation",
+    "SequentialExperimentSelection",
     "TransitionObservation",
     "TruthValue",
     "WorldState",
@@ -110,8 +110,8 @@ __all__ = [
     "induce_conditional_effect_candidates",
     "induce_effects",
     "search_plan",
-    "select_next_experiment",
     "select_discriminating_experiment",
+    "select_next_experiment",
     "simulate",
     "update_posterior",
 ]
