@@ -1,0 +1,90 @@
+import pytest
+
+from agi_ai.world_model import ActionSchema, WorldState, find_plan, simulate
+
+
+def test_action_applies_add_and_delete_effects() -> None:
+    state = WorldState(frozenset({"at_start", "has_key"}))
+    action = ActionSchema(
+        "unlock",
+        preconditions=frozenset({"at_start", "has_key"}),
+        add_effects=frozenset({"door_open"}),
+        delete_effects=frozenset({"has_key"}),
+    )
+
+    assert action.apply(state).facts == frozenset({"at_start", "door_open"})
+
+
+def test_action_rejects_missing_preconditions() -> None:
+    action = ActionSchema("open", preconditions=frozenset({"has_key"}))
+    with pytest.raises(ValueError, match="missing preconditions"):
+        action.apply(WorldState())
+
+
+def test_action_rejects_conflicting_effects() -> None:
+    with pytest.raises(ValueError, match="both added and deleted"):
+        ActionSchema(
+            "invalid",
+            add_effects=frozenset({"door_open"}),
+            delete_effects=frozenset({"door_open"}),
+        )
+
+
+def test_simulation_returns_full_state_trace() -> None:
+    actions = (
+        ActionSchema("take_key", add_effects=frozenset({"has_key"})),
+        ActionSchema(
+            "open_door",
+            preconditions=frozenset({"has_key"}),
+            add_effects=frozenset({"door_open"}),
+        ),
+    )
+
+    trace = simulate(WorldState(), actions)
+    assert len(trace) == 3
+    assert trace[1].facts == frozenset({"has_key"})
+    assert trace[2].facts == frozenset({"has_key", "door_open"})
+
+
+def test_breadth_first_planner_finds_shortest_plan() -> None:
+    actions = (
+        ActionSchema("take_key", add_effects=frozenset({"has_key"})),
+        ActionSchema("open_by_force", add_effects=frozenset({"door_open"})),
+        ActionSchema(
+            "unlock",
+            preconditions=frozenset({"has_key"}),
+            add_effects=frozenset({"door_open"}),
+        ),
+    )
+
+    plan = find_plan(WorldState(), actions, frozenset({"door_open"}))
+    assert plan is not None
+    assert tuple(action.name for action in plan) == ("open_by_force",)
+
+
+def test_planner_respects_depth_budget() -> None:
+    actions = (
+        ActionSchema("take_key", add_effects=frozenset({"has_key"})),
+        ActionSchema(
+            "unlock",
+            preconditions=frozenset({"has_key"}),
+            add_effects=frozenset({"door_open"}),
+        ),
+    )
+
+    assert find_plan(
+        WorldState(), actions, frozenset({"door_open"}), max_depth=1
+    ) is None
+
+
+def test_planner_returns_empty_plan_when_goal_already_holds() -> None:
+    assert find_plan(
+        WorldState(frozenset({"door_open"})),
+        (),
+        frozenset({"door_open"}),
+    ) == ()
+
+
+def test_planner_rejects_invalid_search_budget() -> None:
+    with pytest.raises(ValueError, match="max_expansions"):
+        find_plan(WorldState(), (), frozenset({"goal"}), max_expansions=0)
