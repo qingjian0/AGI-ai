@@ -11,6 +11,11 @@ from agi_ai.benchmark import (
     PredictionMetrics,
     evaluate_held_out_transitions,
 )
+from agi_ai.conditional_benchmark import (
+    ConditionalEffectBenchmarkResult,
+    EffectPredictionMetrics,
+    evaluate_conditional_effect_generalization,
+)
 from agi_ai.cognition import CognitiveState, Concept, Relation
 from agi_ai.composition import find_relation_paths
 from agi_ai.interventions import (
@@ -42,7 +47,7 @@ from agi_ai.world_model import (
     simulate,
 )
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 __all__ = [
     "ActionOutcome",
@@ -52,8 +57,10 @@ __all__ = [
     "CognitiveState",
     "Concept",
     "ConditionalEffect",
+    "ConditionalEffectBenchmarkResult",
     "ConditionalEffectCandidate",
     "EffectInduction",
+    "EffectPredictionMetrics",
     "EnvironmentSample",
     "FactCondition",
     "InterventionEvidence",
@@ -68,6 +75,7 @@ __all__ = [
     "TransitionObservation",
     "WorldState",
     "__version__",
+    "evaluate_conditional_effect_generalization",
     "evaluate_held_out_planning",
     "evaluate_held_out_transitions",
     "evaluate_precondition_interventions",
