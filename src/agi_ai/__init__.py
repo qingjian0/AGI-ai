@@ -99,7 +99,7 @@ __all__ = [
     "identify_contrastive_precondition_candidates",
     "induce_conditional_effect_candidates",
     "induce_effects",
-    "select_discriminating_experiment",
     "search_plan",
+    "select_discriminating_experiment",
     "simulate",
 ]
