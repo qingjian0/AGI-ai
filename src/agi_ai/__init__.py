@@ -5,6 +5,7 @@ It does not claim to implement artificial general intelligence.
 """
 
 from agi_ai.benchmark import (
+    ApplicabilityMetrics,
     BenchmarkResult,
     EnvironmentSample,
     PredictionMetrics,
@@ -27,11 +28,12 @@ from agi_ai.model_induction import (
 from agi_ai.observations import ActionOutcome, ObservationKind, TransitionObservation
 from agi_ai.world_model import ActionSchema, WorldState, find_plan, simulate
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "ActionOutcome",
     "ActionSchema",
+    "ApplicabilityMetrics",
     "BenchmarkResult",
     "CognitiveState",
     "Concept",

@@ -1,12 +1,12 @@
-# E014 — Held-out transition prediction baseline
+# E014 — Held-out transition and applicability prediction
 
-Status: first executable baseline implemented; results are synthetic unit-test fixtures, not empirical claims about real environments.
+Status: first executable baselines implemented; unit fixtures test mechanics and falsification cases, not real-world generalization.
 
 ## Split discipline
 
 Each observation is wrapped in an EnvironmentSample with a stable environment_id. The caller must explicitly provide disjoint train and test environment sets. Every supplied environment must belong to exactly one split. Individual rows from the same environment cannot cross the split.
 
-## Predictors
+## State-transition predictors
 
 1. Invariant-effect induction: infer only effects present in every accepted direct training transition for an action.
 2. No-change baseline: predict the state remains unchanged.
@@ -14,19 +14,23 @@ Each observation is wrapped in an EnvironmentSample with a stable environment_id
 
 The induced predictor intentionally ignores variable effects. This trades recall for conservatism and prevents one-off effects from being promoted to universal rules.
 
-## Metrics
+For accepted, direct, fully observed test transitions, report exact-state accuracy and aggregate fact precision/recall, plus true-positive, false-positive and false-negative fact counts.
 
-For accepted, direct, fully observed test transitions:
-- exact-state accuracy;
-- aggregate fact precision and recall;
-- true-positive, false-positive and false-negative fact counts.
+## Action-applicability predictors
 
-The benchmark excludes inferred test records and does not currently score rejected-action applicability, stochastic outcomes, calibration, partial observability, or multi-step rollout drift. Those are subsequent extensions, not silently treated as solved.
+A second task predicts whether an action is accepted or rejected in held-out states.
 
-## Interpretation
+- The induced predictor derives contrastive precondition candidates from accepted and rejected direct training observations, then predicts accepted when every candidate fact is present.
+- The baseline predicts the majority training outcome for that action.
 
-A score above no-change and majority-effect baselines is necessary evidence that induction captures transferable regularities, but not sufficient evidence of a useful world model. Tests must include unseen action contexts, hidden preconditions, conditional effects, irrelevant-fact shifts, observation dropout, and multi-step prediction. Environment-level splitting is required to avoid optimistic leakage.
+Report accuracy, precision, recall, false-applicable and false-inapplicable counts. A candidate fact is only a hypothesis: a false-applicable result may reveal an unobserved constraint, while a false-inapplicable result may reveal an exception or alternate route.
 
-## Next experiment
+## Self-falsification case
 
-Build a generated family of environments with controlled ground-truth action schemas. Hold out entire environment seeds and state/action combinations. Include confounded and conditional effects; compare all three predictors, then add applicability/outcome metrics and multi-step rollouts. Report per-family results rather than a single aggregate score.
+Training observations can associate has_key with success and its absence with rejection. In a held-out environment, a jammed door can still reject an action even when has_key is present; an emergency override can permit the action without has_key. The candidate model then makes both false-applicable and false-inapplicable predictions. This is not a bug to hide: it exposes the limits of a flat necessary-condition representation and motivates conditional rules, latent state, and uncertainty-aware prediction.
+
+## Exclusions and next work
+
+This baseline does not yet score stochastic outcomes, calibrated probabilities, partial observability, conditional transition effects, multi-step rollout drift, or planning utility. Environment-level splitting is necessary but not sufficient: future tests must hold out action families and causal contexts, not just environment IDs.
+
+A candidate model must not be used for planning merely because it fits training traces. Compare against manually authored schemas and reactive policies under matched real interaction budgets.
