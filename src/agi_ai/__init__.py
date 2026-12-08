@@ -23,6 +23,7 @@ from agi_ai.environment_queries import (
     BenchmarkCase,
     EnvironmentQuery,
     EnvironmentQueryResult,
+    EnvironmentSplit,
     GridEnvironment,
     GridObservation,
     QueryKind,
@@ -31,6 +32,7 @@ from agi_ai.environment_queries import (
     make_benchmark_case,
     observe_cells,
     predict_observed_only,
+    split_cases_by_environment,
 )
 from agi_ai.experiment_design import (
     ExperimentCandidate,
@@ -94,6 +96,7 @@ __all__ = [
     "EffectPredictionMetrics",
     "EnvironmentQuery",
     "EnvironmentQueryResult",
+    "EnvironmentSplit",
     "EnvironmentSample",
     "ExperimentCandidate",
     "ExperimentSelection",
@@ -137,5 +140,6 @@ __all__ = [
     "select_discriminating_experiment",
     "select_next_experiment",
     "simulate",
+    "split_cases_by_environment",
     "update_posterior",
 ]
