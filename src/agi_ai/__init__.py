@@ -26,9 +26,14 @@ from agi_ai.model_induction import (
     induce_effects,
 )
 from agi_ai.observations import ActionOutcome, ObservationKind, TransitionObservation
+from agi_ai.planning_benchmark import (
+    PlanningBenchmarkResult,
+    PlanningTask,
+    evaluate_held_out_planning,
+)
 from agi_ai.world_model import ActionSchema, WorldState, find_plan, simulate
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 __all__ = [
     "ActionOutcome",
@@ -43,12 +48,15 @@ __all__ = [
     "InterventionPair",
     "InterventionVerdict",
     "ObservationKind",
+    "PlanningBenchmarkResult",
+    "PlanningTask",
     "PreconditionsEvidence",
     "PredictionMetrics",
     "Relation",
     "TransitionObservation",
     "WorldState",
     "__version__",
+    "evaluate_held_out_planning",
     "evaluate_held_out_transitions",
     "evaluate_precondition_interventions",
     "find_plan",
