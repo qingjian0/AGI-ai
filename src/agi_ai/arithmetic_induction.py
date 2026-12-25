@@ -166,14 +166,18 @@ def format_product_proof(proof: ProductDerivation, depth: int = 0) -> tuple[str,
         return (f"{indent}{proof.left} × {proof.right} = 0 (zero rule)",)
     if proof.rule == "table_and_commutativity":
         return (
-            f"{indent}{proof.left} × {proof.right} = {proof.value} "
-            "(observed table fact, using commutativity if needed)",
+            (
+                f"{indent}{proof.left} × {proof.right} = {proof.value} "
+                "(observed table fact, using commutativity if needed)"
+            ),
         )
 
     first, second = proof.children
     lines = [
-        f"{indent}{proof.left} × {proof.right} = "
-        f"{first.value} + {second.value} (distributive decomposition)"
+        (
+            f"{indent}{proof.left} × {proof.right} = "
+            f"{first.value} + {second.value} (distributive decomposition)"
+        )
     ]
     lines.extend(format_product_proof(first, depth + 1))
     lines.extend(format_product_proof(second, depth + 1))
