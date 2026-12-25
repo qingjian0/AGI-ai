@@ -1,16 +1,16 @@
-# Arithmetic induction from half of the multiplication table
+# Arithmetic induction from half of the 19-times table
 
 ## Question
 
 How far can a compact structured system get if it receives only one triangular
-half of the 1-to-9 multiplication table, then composes those facts with a few
+half of the 1-to-19 multiplication table, then composes those facts with a few
 explicit arithmetic rules?
 
 ## Setup
 
-The data contains 45 observed products: pairs where left <= right. The learner
-stores them as typed integer facts. Commutativity answers the other 36 ordered
-queries in the 9-by-9 table.
+The data contains 190 observed products: pairs where left <= right. The learner
+stores them as typed integer facts. Commutativity answers the other 171 ordered
+queries in the 19-by-19 table.
 
 The demo then applies these separately declared operators:
 
@@ -28,7 +28,7 @@ Install the project in editable mode as described in the root README, then run:
     python experiments/arithmetic_induction_demo.py
     pytest
 
-The demonstration asks for 17 × 3, 8 + 7, 15 - 7, and 50 ÷ 3. The product
+The demonstration asks for 37 × 3, 8 + 7, 15 - 7, and 110 ÷ 3. The product
 proof is rendered as text only after the structured proof tree has been built.
 
 ## Interpretation

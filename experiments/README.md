@@ -39,6 +39,6 @@ Each experiment directory should contain:
 
 ## Initial demonstrations
 
-- [Arithmetic induction from half of the multiplication table](arithmetic_induction/README.md):
+- [Arithmetic induction from half of the 19-times table](arithmetic_induction/README.md):
   a small structured-state demo that composes table facts with explicit rules.
   The README distinguishes observed facts from hand-coded operators.

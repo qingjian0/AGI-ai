@@ -1,4 +1,4 @@
-"""A tiny arithmetic induction demo built from half of a multiplication table.
+"""A tiny arithmetic induction demo built from half of the 1-to-19 table.
 
 Only table examples are stored as observed facts. Commutativity and
 distributive decomposition are explicit reasoning rules; addition and
@@ -48,14 +48,14 @@ class DivisionResult:
 class ArithmeticLearner:
     """Store multiplication examples and apply explicit arithmetic rules."""
 
-    def __init__(self, max_factor: int = 9) -> None:
+    def __init__(self, max_factor: int = 19) -> None:
         self.max_factor = _natural(max_factor, "max_factor")
         if self.max_factor < 1:
             raise ValueError("max_factor must be at least 1")
         self._products: dict[tuple[int, int], int] = {}
 
     @classmethod
-    def from_half_table(cls, max_factor: int = 9) -> ArithmeticLearner:
+    def from_half_table(cls, max_factor: int = 19) -> ArithmeticLearner:
         """Load only rows where left <= right from a multiplication table."""
 
         learner = cls(max_factor)

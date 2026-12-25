@@ -3,22 +3,22 @@ import pytest
 from agi_ai.arithmetic_induction import ArithmeticLearner
 
 
-def test_half_table_has_45_examples_and_covers_all_ordered_pairs() -> None:
-    learner = ArithmeticLearner.from_half_table(9)
+def test_half_table_has_190_examples_and_covers_all_ordered_pairs() -> None:
+    learner = ArithmeticLearner.from_half_table()
 
-    assert learner.observed_examples == 45
-    assert learner.ordered_table_coverage == 81
-    assert learner.multiply(3, 8).value == 24
+    assert learner.observed_examples == 190
+    assert learner.ordered_table_coverage == 361
+    assert learner.multiply(3, 18).value == 54
 
 
 def test_composes_out_of_table_product_with_distributivity() -> None:
-    learner = ArithmeticLearner.from_half_table(9)
+    learner = ArithmeticLearner.from_half_table()
 
-    proof = learner.multiply(17, 3)
+    proof = learner.multiply(37, 3)
 
-    assert proof.value == 51
+    assert proof.value == 111
     assert proof.rule == "distributive_decomposition"
-    assert [child.value for child in proof.children] == [27, 24]
+    assert [child.value for child in proof.children] == [57, 54]
 
 
 def test_addition_and_subtraction_are_state_transitions() -> None:
@@ -33,12 +33,12 @@ def test_addition_and_subtraction_are_state_transitions() -> None:
 
 @pytest.mark.parametrize(
     ("dividend", "divisor", "quotient", "remainder"),
-    [(51, 3, 17, 0), (50, 3, 16, 2)],
+    [(111, 3, 37, 0), (110, 3, 36, 2)],
 )
 def test_division_inverts_multiplication(
     dividend: int, divisor: int, quotient: int, remainder: int
 ) -> None:
-    learner = ArithmeticLearner.from_half_table(9)
+    learner = ArithmeticLearner.from_half_table()
 
     result = learner.divide(dividend, divisor)
 
